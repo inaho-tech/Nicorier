@@ -23,7 +23,7 @@
 
 Nicorier brings Niconico search, playback, comments, playlists, and offline downloads together in an Android app. It uses Kotlin, Jetpack Compose, and Material 3.
 
-Current development version: **0.9.23** (build 42).
+Current development version: **0.9.24** (build 43).
 
 ## Features
 

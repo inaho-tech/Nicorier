@@ -33,7 +33,7 @@
 
 Nicorier はニコニコ動画の検索、視聴、コメント、ライブラリ管理をひとつにまとめた非公式 Android クライアントです。Jetpack Compose と Material 3 を使用し、ライトテーマとダークテーマに対応しています。
 
-現在の開発版は **0.9.23**（ビルド 42）です。
+現在の開発版は **0.9.24**（ビルド 43）です。
 
 ## プライバシーを中心にした設計
 
@@ -92,7 +92,7 @@ APK は `app/build/outputs/apk/debug/app-debug.apk` に生成されます。対�
 
 起動時と「設定 → アプリ情報 → アップデートを確認」から [GitHub Releases](https://github.com/inaho-tech/Nicorier/releases) を確認できます。公開リリースに署名済み APK がある場合は、ダウンロード後に Android のインストール画面を開きます。Android の許可画面が表示された場合は、利用者自身がこの提供元を許可します。
 
-配布用 APK は `jp.nico.client` と既存の配布版と同じ署名鍵を使い、`versionCode` を増やして作成してください。GitHub Release のタグは `v0.9.23` のように指定します。
+配布用 APK は `jp.nico.client` と既存の配布版と同じ署名鍵を使い、`versionCode` を増やして作成してください。GitHub Release のタグは `v0.9.24` のように指定します。
 
 ## 注意事項
 
