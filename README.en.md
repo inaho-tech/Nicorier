@@ -6,17 +6,32 @@
 <p align="center"><a href="README.md">日本語</a> · English</p>
 <p align="center"><a href="https://github.com/inaho-tech/Nicorier/releases">GitHub Releases</a></p>
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="screen-shot/Home.png" width="220" alt="Home and ranking screen"><br><sub>Home and rankings</sub></td>
+    <td align="center"><img src="screen-shot/Search.png" width="220" alt="Video search screen"><br><sub>Search</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screen-shot/Video.png" width="220" alt="Video playback screen"><br><sub>Video player</sub></td>
+    <td align="center"><img src="screen-shot/Library.png" width="220" alt="Library screen"><br><sub>Library</sub></td>
+  </tr>
+</table>
+
 ## About
 
 Nicorier brings Niconico search, playback, comments, playlists, and offline downloads together in an Android app. It uses Kotlin, Jetpack Compose, and Material 3.
 
+Current development version: **0.9.23** (build 42).
+
 ## Features
 
-- Niconico's official hourly, 24-hour, weekly, monthly, and all-time rankings
+- Niconico's official hourly, 24-hour, weekly, monthly, and all-time rankings by genre. Choose the startup period and genre in Settings
 - Keyword, tag, and video ID search
 - Fullscreen, mini-player, picture-in-picture, and background playback
-- Synchronized comments, scrolling comments, and extra historical comments with login
-- Offline playback with downloaded thumbnails and comments
+- Synchronized and scrolling comments, plus a configurable multiplier for historical comments when signed in
+- Offline playback with saved thumbnails and optional saved comments
 - On-device playlists, history, and channel follows
 
 ## Build

@@ -16,9 +16,24 @@
   <a href="https://github.com/inaho-tech/Nicorier/releases"><img src="https://img.shields.io/badge/Get%20it%20on-GitHub-181717?logo=github" alt="Get it on GitHub"></a>
 </p>
 
+## スクリーンショット
+
+<table>
+  <tr>
+    <td align="center"><img src="screen-shot/Home.png" width="220" alt="ホームのランキング画面"><br><sub>ホーム・ランキング</sub></td>
+    <td align="center"><img src="screen-shot/Search.png" width="220" alt="動画の検索画面"><br><sub>検索</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screen-shot/Video.png" width="220" alt="動画の再生画面"><br><sub>動画プレーヤー</sub></td>
+    <td align="center"><img src="screen-shot/Library.png" width="220" alt="ライブラリ画面"><br><sub>ライブラリ</sub></td>
+  </tr>
+</table>
+
 ## Nicorier について
 
 Nicorier はニコニコ動画の検索、視聴、コメント、ライブラリ管理をひとつにまとめた非公式 Android クライアントです。Jetpack Compose と Material 3 を使用し、ライトテーマとダークテーマに対応しています。
+
+現在の開発版は **0.9.23**（ビルド 42）です。
 
 ## プライバシーを中心にした設計
 
@@ -30,7 +45,7 @@ Nicorier はニコニコ動画の検索、視聴、コメント、ライブラ�
 
 ### ランキングと検索
 
-- ニコニコ動画の定番ランキングに対応。毎時・24時間・週間・月間・全期間から集計期間を選択
+- ニコニコ動画の定番ランキング API が返す順位をジャンル別に表示。毎時・24時間・週間・月間・全期間から集計期間を選択
 - ランキングの初期期間は24時間。設定で起動時の期間とジャンルを変更可能
 - キーワード・タグ・動画IDで検索。検索候補と検索履歴に対応
 
@@ -38,13 +53,14 @@ Nicorier はニコニコ動画の検索、視聴、コメント、ライブラ�
 
 - 全画面、ミニプレーヤー、PiP、バックグラウンド再生
 - 画質と再生速度の変更、再生リストの連続再生
-- 再生位置に同期するコメント一覧、流れるコメント、コメント増量
-- ログインによる過去コメント取得といいねの操作
+- 再生位置に同期するコメント一覧と、流れるコメント
+- ニコニコにログインして過去コメントを取得し、いいねを操作・閲覧
+- 「コメント増量」の倍率は再生設定から整数で指定可能。初期倍率はアプリ設定で変更でき、増量モードではコメント取得処理の終了後に再生を開始
 
 ### ライブラリとオフライン保存
 
 - プレイリスト、視聴履歴、フォロー中のチャンネルを管理
-- 動画、サムネイル、コメントを端末内に保存
+- 動画と一緒にサムネイルを端末内に保存。コメントの保存はダウンロード設定で切り替え可能
 - ダウンロードの進捗通知、中止、再試行
 - バックグラウンド再生時に Android へジャケット画像を提供
 
@@ -52,9 +68,10 @@ Nicorier はニコニコ動画の検索、視聴、コメント、ライブラ�
 
 ```text
 .
-├── app/       Android アプリ（Kotlin / Jetpack Compose）
-├── assets/    README 用アセット
-└── gradle/    Gradle Wrapper とビルド設定
+├── app/          Android アプリ（Kotlin / Jetpack Compose）
+├── assets/       README 用アセット
+├── screen-shot/  アプリのスクリーンショット
+└── gradle/       Gradle Wrapper とビルド設定
 ```
 
 ## ビルド
@@ -75,7 +92,7 @@ APK は `app/build/outputs/apk/debug/app-debug.apk` に生成されます。対�
 
 起動時と「設定 → アプリ情報 → アップデートを確認」から [GitHub Releases](https://github.com/inaho-tech/Nicorier/releases) を確認できます。公開リリースに署名済み APK がある場合は、ダウンロード後に Android のインストール画面を開きます。Android の許可画面が表示された場合は、利用者自身がこの提供元を許可します。
 
-配布用 APK は `jp.nico.client` と既存の配布版と同じ署名鍵を使い、`versionCode` を増やして作成してください。GitHub Release のタグは `v0.9.22` のように指定します。
+配布用 APK は `jp.nico.client` と既存の配布版と同じ署名鍵を使い、`versionCode` を増やして作成してください。GitHub Release のタグは `v0.9.23` のように指定します。
 
 ## 注意事項
 
