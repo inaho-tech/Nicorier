@@ -12,7 +12,7 @@ Nicorier brings Niconico search, playback, comments, playlists, and offline down
 
 ## Features
 
-- Hourly, daily, weekly, monthly, and all-time upload windows ranked by cumulative views from the Snapshot Search API
+- Niconico's official hourly, 24-hour, weekly, monthly, and all-time rankings
 - Keyword, tag, and video ID search
 - Fullscreen, mini-player, picture-in-picture, and background playback
 - Synchronized comments, scrolling comments, and extra historical comments with login

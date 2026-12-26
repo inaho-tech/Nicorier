@@ -45,7 +45,6 @@ import org.schabi.newpipe.extractor.services.niconico.extractors.NicoArchivedCom
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import java.io.IOException
 import java.time.OffsetDateTime
-import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -86,16 +85,8 @@ data class Video(
 
 data class Results(val videos: List<Video>, val next: Int?, val total: Int? = null, val latestAdditionAt: Long = 0)
 data class Genre(val id: String, val label: String)
-internal enum class RankingPeriod(val label: String) {
-    Hour("毎時"), Day("24時間"), Week("週間"), Month("月間"), All("全期間");
-
-    fun start(now: OffsetDateTime): OffsetDateTime? = when (this) {
-        Hour -> now.minusHours(1)
-        Day -> now.minusHours(24)
-        Week -> now.minusWeeks(1)
-        Month -> now.minusMonths(1)
-        All -> null
-    }
+internal enum class RankingPeriod(val label: String, val term: String) {
+    Hour("毎時", "hour"), Day("24時間", "24h"), Week("週間", "week"), Month("月間", "month"), All("全期間", "total"),
 }
 
 enum class SearchType(val label: String, val path: String) {
@@ -147,75 +138,42 @@ object NicoRepository {
     private val downloader = NicoDownloader()
     private val commentsLock = Mutex()
     private val likesUrl = "https://nvapi.nicovideo.jp/v1/users/me/likes".toHttpUrl()
-    private val snapshotUrl = "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search".toHttpUrl()
-    @Volatile private var snapshotWindow: Pair<Long, OffsetDateTime>? = null
+    private val rankingUrl = "https://nvapi.nicovideo.jp/v1/ranking/teiban/".toHttpUrl()
 
     init {
         NewPipe.init(downloader, NiconicoService.LOCALE)
     }
 
     internal suspend fun rankingGenres(): List<Genre> = runInterruptible(Dispatchers.IO) {
-        val html = downloader.get(NiconicoService.DAILY_TREND_URL, NiconicoService.LOCALE).requireSuccess().responseBody()
-        val result = NicoPageParser.ranking(html)
-        result.genres().map { Genre(it.id(), it.label()) }
+        val data = rankingData(rankingUrl.newBuilder().addPathSegment("featured-keys").build())
+        data.getArray("items").filterIsInstance<JsonObject>().mapNotNull { row ->
+            if (!row.getBoolean("isEnabled")) return@mapNotNull null
+            val id = if (row.getBoolean("isTopLevel")) "all" else row.getString("featuredKey", "")
+            val label = row.getString("label", "")
+            if (id.isBlank() || label.isBlank()) null else Genre(id, label)
+        }
     }
 
     internal suspend fun ranking(genre: Genre, period: RankingPeriod): List<Video> = runInterruptible(Dispatchers.IO) {
-        val url = snapshotUrl.newBuilder().addQueryParameter("q", "")
-            .addQueryParameter("targets", "title")
-            .addQueryParameter("fields", "contentId,title,viewCounter,lengthSeconds,thumbnailUrl,startTime")
-            .addQueryParameter("_sort", "-viewCounter")
-            .addQueryParameter("_limit", "100")
-            .addQueryParameter("_context", "Nicorier")
-        if (period != RankingPeriod.All) {
-            val latest = latestSnapshotPost()
-            period.start(latest)?.let { from ->
-                url.addQueryParameter("filters[startTime][gte]", from.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
-                url.addQueryParameter("filters[startTime][lte]", latest.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
-            }
-        }
-        val tag = when (genre.id) {
-            "dshv5do5" -> "VOCALOID"
-            "wnm2mhv0" -> "ソフトウェアトーク"
-            "1ya6bnqd", "6yuf530c", "6r5jr8nd", "p1acxuoz", "6mkdo4xd" -> genre.label
-            else -> null
-        }
-        if (tag != null) {
-            url.addQueryParameter("filters[tagsExact][0]", tag)
-        } else if (genre.id != "all") {
-            val snapshotGenre = when (genre.id) {
-                "8kjl94d9" -> "エンターテイメント"
-                "wq76qdin" -> "音楽・サウンド"
-                else -> genre.label
-            }
-            url.addQueryParameter("filters[genre][0]", snapshotGenre)
-        }
-        snapshotRows(url.build()).filterIsInstance<JsonObject>().mapNotNull { row ->
-            val id = row.getString("contentId").orEmpty().takeIf(String::isNotBlank) ?: return@mapNotNull null
-            val postedAt = runCatching { OffsetDateTime.parse(row.getString("startTime")).toEpochSecond() }.getOrDefault(-1L)
-            Video(id, row.getString("title", id), image = row.getString("thumbnailUrl", ""),
-                duration = row.getLong("lengthSeconds", -1L), views = row.getLong("viewCounter", -1L), postedAt = postedAt)
-        }
+        val featuredKey = if (genre.id == "all") "e9uj2uks" else genre.id
+        val url = rankingUrl.newBuilder().addPathSegment(featuredKey)
+            .addQueryParameter("term", period.term)
+            .addQueryParameter("pageSize", "100")
+            .addQueryParameter("page", "1")
+            .build()
+        NicoPageParser.rankingVideos(rankingData(url)).map { it.toVideo() }
     }
 
-    private fun latestSnapshotPost(): OffsetDateTime {
-        val now = android.os.SystemClock.elapsedRealtime()
-        snapshotWindow?.let { (checked, latest) -> if (now - checked < 5 * 60_000L) return latest }
-        val url = snapshotUrl.newBuilder().addQueryParameter("q", "").addQueryParameter("targets", "title")
-            .addQueryParameter("fields", "startTime").addQueryParameter("_sort", "-startTime")
-            .addQueryParameter("_limit", "1").addQueryParameter("_context", "Nicorier").build()
-        val latest = OffsetDateTime.parse(snapshotRows(url).getObject(0).getString("startTime"))
-        snapshotWindow = now to latest
-        return latest
-    }
-
-    private fun snapshotRows(url: okhttp3.HttpUrl): JsonArray {
-        val body = downloader.get(url.toString(), NiconicoService.LOCALE).requireSuccess().responseBody()
+    private fun rankingData(url: okhttp3.HttpUrl): JsonObject {
+        val headers = mapOf("X-Frontend-Id" to listOf("6"), "X-Frontend-Version" to listOf("0"))
+        val body = downloader.get(url.toString(), headers, NiconicoService.LOCALE).requireSuccess().responseBody()
         val result = JsonParser.`object`().from(body)
-        if (result.getObject("meta").getInt("status") != 200 || !result.has("data")) {
-            throw IOException("Niconico snapshot ranking is unavailable")
+        if (result.getObject("meta").getInt("status") != 200) {
+            throw IOException("Niconico ranking is unavailable")
         }
-        return result.getArray("data")
+        val data = result.getObject("data")
+        if (!data.has("items")) throw IOException("Niconico ranking items are missing")
+        return data
     }
 
     suspend fun search(request: SearchRequest, page: Int = 1): Results = runInterruptible(Dispatchers.IO) {

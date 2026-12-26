@@ -742,9 +742,6 @@ private fun RankingScreen(model: NicoViewModel, wide: Boolean) {
         )
         RankingPeriodMenu(model.rankingPeriod, model::selectRankingPeriod)
     }
-    Text("検索データの最新投稿を基準に、期間内の動画を累計再生数順で表示",
-        Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Column(Modifier.fillMaxSize().nestedScroll(genreBar.nestedScrollConnection)) {
         RankingFilters(model.genres, model.rankingGenre, genreBar) { genre ->
             genreBar.state.heightOffset = 0f

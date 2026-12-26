@@ -24,8 +24,6 @@ final class NicoPageParser {
     record ListPage(List<VideoRow> videos, boolean hasNext) {}
     record WatchInfo(VideoRow video, String description, String authorImage, String authorId, boolean channel,
                      long likeCount, Boolean liked, String genre, List<String> tags) {}
-    record GenreRow(String id, String label) {}
-    record RankingPage(List<VideoRow> videos, List<GenreRow> genres) {}
 
     static JsonObject response(String html) throws IOException {
         Element meta = Jsoup.parse(html).selectFirst("meta[name=server-response]");
@@ -44,18 +42,8 @@ final class NicoPageParser {
         return listData(response(html).getObject(queryKey).getObject("data"));
     }
 
-    static RankingPage ranking(String html) throws IOException {
-        JsonObject response = response(html);
-        ListPage page = listData(response.getObject("$getTeibanRanking").getObject("data"));
-        List<GenreRow> genres = new ArrayList<>();
-        for (Object value : response.getObject("$getTeibanRankingFeaturedKeys")
-                .getObject("data").getArray("items")) {
-            if (!(value instanceof JsonObject item) || !item.getBoolean("isEnabled")) continue;
-            String id = item.getBoolean("isTopLevel") ? "all" : item.getString("featuredKey", "");
-            String label = item.getString("label", "");
-            if (!id.isBlank() && !label.isBlank()) genres.add(new GenreRow(id, label));
-        }
-        return new RankingPage(page.videos(), genres);
+    static List<VideoRow> rankingVideos(JsonObject data) throws IOException {
+        return listData(data).videos();
     }
 
     private static ListPage listData(JsonObject data) throws IOException {

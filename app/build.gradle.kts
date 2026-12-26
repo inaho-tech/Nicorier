@@ -11,8 +11,8 @@ android {
         applicationId = "jp.nico.client"
         minSdk = 26
         targetSdk = 36
-        versionCode = 41
-        versionName = "0.9.22"
+        versionCode = 42
+        versionName = "0.9.23"
     }
 
     buildFeatures { compose = true }
