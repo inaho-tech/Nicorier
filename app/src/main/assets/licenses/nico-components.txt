@@ -1,0 +1,4 @@
+Nicorier — GNU General Public License v3
+
+PipePipeExtractor (extractor and timeago-parser) — GNU General Public License v3
+https://github.com/InfinityLoop1308/PipePipeExtractor/tree/e9818f8ef1

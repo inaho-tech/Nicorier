@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Nicorier</string>
+    <string name="download_channel">動画のダウンロード</string>
+    <color name="nico_launch_surface">#FAF9FC</color>
+    <style name="Theme.Nico.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">@color/nico_launch_surface</item>
+    </style>
+    <style name="Theme.Nico" parent="Theme.Nico.Base" />
+</resources>
