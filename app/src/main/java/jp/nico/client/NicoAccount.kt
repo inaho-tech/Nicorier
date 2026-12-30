@@ -222,9 +222,6 @@ private fun AppInformation() {
         HorizontalDivider(Modifier.padding(horizontal = 16.dp))
         SettingsLink("ライセンス", R.drawable.ic_genre_news, "") { showLicense = true }
         HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-        SettingsLink("リポジトリ", R.drawable.ic_link, "inaho-tech/Nicorier") {
-            openProjectLink("https://github.com/inaho-tech/Nicorier")
-        }
         ListItem(
             headlineContent = { Text(stringResource(R.string.developer_name)) },
             supportingContent = { Text("開発者 · GitHub") },
@@ -240,6 +237,9 @@ private fun AppInformation() {
         )
         SettingsLink("X", R.drawable.ic_link, "@inaho_tech") {
             openProjectLink("https://x.com/inaho_tech")
+        }
+        SettingsLink("リポジトリ", R.drawable.ic_link, "inaho-tech/Nicorier") {
+            openProjectLink("https://github.com/inaho-tech/Nicorier")
         }
     }
     if (showLicense) LicenseNoticesDialog { showLicense = false }
