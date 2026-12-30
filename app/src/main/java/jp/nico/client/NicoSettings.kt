@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -13,13 +12,11 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -29,13 +26,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -86,11 +80,6 @@ private fun NicoSettingsScreen(model: NicoViewModel, rail: Boolean, back: () -> 
     var notificationError by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val scheme = MaterialTheme.colorScheme
-    fun openProjectLink(url: String) {
-        if (!context.openInBrowser(url)) {
-            Toast.makeText(context, "リンクをブラウザで開けませんでした", Toast.LENGTH_SHORT).show()
-        }
-    }
 
     Column(Modifier.widthIn(max = 660.dp).fillMaxSize()) {
         TopAppBar(
@@ -109,26 +98,6 @@ private fun NicoSettingsScreen(model: NicoViewModel, rail: Boolean, back: () -> 
             }
             SettingsGroup("アプリ情報") {
                 SettingsLink("アップデートを確認", R.drawable.ic_refresh, "GitHub Releases", model::checkForUpdates)
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                SettingsLink("リポジトリ", R.drawable.ic_link, "inaho-tech/Nicorier") {
-                    openProjectLink("https://github.com/inaho-tech/Nicorier")
-                }
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.developer_name)) },
-                    supportingContent = { Text("開発者 · GitHub") },
-                    leadingContent = {
-                        Image(painterResource(R.drawable.inaho_tech_logo), contentDescription = null,
-                            modifier = Modifier.size(40.dp).clip(CircleShape))
-                    },
-                    trailingContent = { SettingsChevron() },
-                    modifier = Modifier.clickable(role = Role.Button, onClickLabel = "開発者の GitHub を開く") {
-                        openProjectLink("https://github.com/inaho-tech")
-                    },
-                    colors = ListItemDefaults.colors(containerColor = scheme.surfaceContainerLow),
-                )
-                SettingsLink("X", R.drawable.ic_link, "@inaho_tech") {
-                    openProjectLink("https://x.com/inaho_tech")
-                }
             }
             SettingsGroup("システムバー") {
                 SettingsSwitch("ステータスバーを隠す", R.drawable.ic_status_bar,

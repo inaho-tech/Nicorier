@@ -8,6 +8,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -17,9 +20,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -194,6 +201,11 @@ private fun AccountCard(model: NicoViewModel, openSettings: () -> Unit, confirmL
 private fun AppInformation() {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    fun openProjectLink(url: String) {
+        if (!context.openInBrowser(url)) {
+            Toast.makeText(context, "リンクをブラウザで開けませんでした", Toast.LENGTH_SHORT).show()
+        }
+    }
     val version = remember(context) {
         @Suppress("DEPRECATION")
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -209,6 +221,26 @@ private fun AppInformation() {
         )
         HorizontalDivider(Modifier.padding(horizontal = 16.dp))
         SettingsLink("ライセンス", R.drawable.ic_genre_news, "") { showLicense = true }
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+        SettingsLink("リポジトリ", R.drawable.ic_link, "inaho-tech/Nicorier") {
+            openProjectLink("https://github.com/inaho-tech/Nicorier")
+        }
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.developer_name)) },
+            supportingContent = { Text("開発者 · GitHub") },
+            leadingContent = {
+                Image(painterResource(R.drawable.inaho_tech_logo), contentDescription = null,
+                    modifier = Modifier.size(40.dp).clip(CircleShape))
+            },
+            trailingContent = { SettingsChevron() },
+            modifier = Modifier.clickable(role = Role.Button, onClickLabel = "開発者の GitHub を開く") {
+                openProjectLink("https://github.com/inaho-tech")
+            },
+            colors = ListItemDefaults.colors(containerColor = scheme.surfaceContainerLow),
+        )
+        SettingsLink("X", R.drawable.ic_link, "@inaho_tech") {
+            openProjectLink("https://x.com/inaho_tech")
+        }
     }
     if (showLicense) LicenseNoticesDialog { showLicense = false }
 }
